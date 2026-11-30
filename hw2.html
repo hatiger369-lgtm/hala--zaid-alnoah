@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>معمل jQuery</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 14px 35px;
+      background: #f7f3fa;
+      color: #33293d;
+      font: 16px/1.7 Tahoma, Arial, sans-serif;
+    }
+
+    header,
+    .card {
+      margin: 14px 0;
+      padding: 18px 20px;
+      border: 1px solid #e5dced;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 5px 18px #33204712;
+    }
+
+    header {
+      color: #fff;
+      background: linear-gradient(120deg, #332047, #725090, #a481bd);
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    header p {
+      margin: 3px 0;
+      color: #f5eafa;
+    }
+
+    .nav,
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .nav a {
+      padding: 3px 10px;
+      border: 1px solid #ffffff66;
+      border-radius: 20px;
+      color: #fff;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .card h2 {
+      margin: 0 0 5px;
+      color: #49325f;
+      font-size: 20px;
+    }
+
+    .card h3 {
+      margin: 5px 0;
+      color: #725090;
+      font-size: 17px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .box,
+    .out {
+      margin: 8px 0;
+      padding: 11px;
+      border-radius: 8px;
+      background: #f2edf6;
+      color: #514361;
+    }
+
+    .box {
+      border: 1px dashed #b39ac7;
+      text-align: center;
+    }
+
+    .out {
+      min-height: 34px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      padding: 7px 11px;
+      border: 0;
+      border-radius: 7px;
+      background: #725090;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(.92);
+    }
+
+    button.alt {
+      background: #a481bd;
+    }
+
+    button.soft {
+      background: #f0e9f6;
+      color: #49325f;
+    }
+
+    button.stop {
+      background: #754b91;
+    }
+
+    input,
+    select {
+      width: 100%;
+      margin: 4px 0 8px;
+      padding: 8px;
+      border: 1px solid #ded3e8;
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+    }
+
+    .marked {
+      padding: 7px;
+      border: 1px solid #a98bbd;
+      border-radius: 7px;
+      background: #f2e8fa;
+    }
+
+    .hover {
+      display: grid;
+      min-height: 65px;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .hover.on {
+      background: #a481bd;
+      color: #fff;
+    }
+
+    .track {
+      position: relative;
+      min-height: 95px;
+      overflow: hidden;
+      padding-top: 12px;
+      border: 1px solid #e5dced;
+      border-radius: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #faf8fc 0,
+        #faf8fc 39px,
+        #eee7f3 40px
+      );
+    }
+
+    #anim {
+      position: relative;
+      right: 0;
+      display: grid;
+      width: 70px;
+      height: 60px;
+      place-items: center;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #a477bf, #694584);
+      color: #fff;
+    }
+
+    #loadPart {
+      display: none;
+    }
+
+    pre {
+      padding: 10px;
+      overflow: auto;
+      border-radius: 8px;
+      background: #21182b;
+      color: #f1e9f7;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+
+    code {
+      direction: ltr;
+      font-family: Consolas, monospace;
+    }
+
+    @media (max-width: 620px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>معمل jQuery التفاعلي</h1>
+    <p>تطبيق عملي: <code>$(selector).action()</code></p>
+    <nav class="nav">
+      <a href="#selectors">المحددات</a>
+      <a href="#display">العرض</a>
+      <a href="#events">الأحداث</a>
+      <a href="#effects">التأثيرات</a>
+      <a href="#animation">الحركة</a>
+      <a href="#dom">DOM وCSS</a>
+      <a href="#ajax">AJAX</a>
+    </nav>
+  </header>
+
+  <section class="card" id="selectors">
+    <h2>المحددات Selectors</h2>
+    <p class="sample">فقرة محددة بالعنصر.</p>
+    <p id="sampleId">فقرة محددة بالمعرف.</p>
+    <p class="sampleClass">فقرة محددة بالفئة.</p>
+    <p data-kind="special">فقرة محددة بالخاصية.</p>
+    <button id="select">تطبيق المحددات</button>
+    <div class="out" id="selectOut">النتيجة هنا.</div>
+  </section>
+
+  <section class="card" id="display">
+    <h2>العرض والإخفاء Display</h2>
+    <p id="displayText">يمكن إخفاء هذا النص أو إظهاره.</p>
+    <button id="hide">hide</button>
+    <button class="alt" id="show">show</button>
+    <button class="soft" id="toggle">toggle</button>
+  </section>
+
+  <section class="card" id="events">
+    <h2>الأحداث Events</h2>
+    <div class="grid">
+      <div>
+        <h3>الفأرة</h3>
+        <button id="mouseButton">انقر أو انقر مرتين</button>
+        <div id="mouseArea" class="box hover">مرر أو اضغط هنا</div>
+        <div class="out" id="mouseOut">بانتظار حدث الفأرة.</div>
+      </div>
+      <div>
+        <h3>لوحة المفاتيح</h3>
+        <input id="keyInput" placeholder="اكتب هنا">
+        <div class="out" id="keyOut">بانتظار الكتابة.</div>
+      </div>
+      <div>
+        <h3>النموذج</h3>
+        <form id="form">
+          <label for="name">الاسم</label>
+          <input id="name" placeholder="اكتب اسمك">
+          <label for="course">الموضوع</label>
+          <select id="course">
+            <option value="">اختر موضوعًا</option>
+            <option>Selectors</option>
+            <option>Effects</option>
+            <option>Animation</option>
+          </select>
+          <button class="alt" type="submit">إرسال</button>
+        </form>
+        <div class="out" id="formOut">لن تُرسل بيانات إلى خادم.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="effects">
+    <h2>التأثيرات Fade وSlide</h2>
+    <div class="grid">
+      <div>
+        <h3>Fade</h3>
+        <button id="fadeIn">Fade In</button>
+        <button class="alt" id="fadeOut">Fade Out</button>
+        <button class="soft" id="fadeToggle">Fade Toggle</button>
+        <button class="soft" id="fadeTo">Fade To</button>
+        <div class="box" id="fadeBox">صندوق التلاشي</div>
+      </div>
+      <div>
+        <h3>Slide</h3>
+        <button id="slideDown">Slide Down</button>
+        <button class="alt" id="slideUp">Slide Up</button>
+        <button class="soft" id="slideToggle">Slide Toggle</button>
+        <div class="box" id="slideBox">صندوق الانزلاق</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="animation">
+    <h2>التحريك Animation والإيقاف Stop</h2>
+    <button id="move">تحريك</button>
+    <button class="alt" id="resize">تغيير الحجم</button>
+    <button class="soft" id="multi">حركة متعددة</button>
+    <button class="stop" id="stop">Stop</button>
+    <button class="soft" id="reset">إعادة</button>
+    <div class="track">
+      <div id="anim">jQuery</div>
+    </div>
+  </section>
+
+  <section class="card" id="dom">
+    <h2>التعامل مع HTML وDOM وCSS</h2>
+    <div class="grid">
+      <div>
+        <h3>HTML وDOM</h3>
+        <p id="textTarget">النص الأصلي للتجربة.</p>
+        <input id="value" value="قيمة أولية">
+        <div class="row">
+          <button id="setText">تعيين text</button>
+          <button class="soft" id="getText">قراءة text</button>
+          <button class="alt" id="setHtml">تعيين html</button>
+          <button class="soft" id="getHtml">قراءة html</button>
+          <button class="soft" id="getVal">قراءة val</button>
+          <button class="soft" id="setVal">تغيير val</button>
+          <button class="soft" id="attr">تغيير attr</button>
+        </div>
+        <div class="out" id="domOut">النتيجة هنا.</div>
+        <p id="classTarget">غيّر الصنف لهذا النص.</p>
+        <button id="addClass">addClass</button>
+        <button class="alt" id="removeClass">removeClass</button>
+        <button class="soft" id="toggleClass">toggleClass</button>
+      </div>
+      <div>
+        <h3>CSS</h3>
+        <p id="cssTarget">جرّب تغيير خصائص التنسيق.</p>
+        <button id="readCss">قراءة CSS</button>
+        <button class="alt" id="setCss">تغيير خاصية</button>
+        <button class="soft" id="manyCss">تغيير عدة خصائص</button>
+        <button class="soft" id="clearCss">إعادة التنسيق</button>
+        <div class="out" id="cssOut">النتيجة هنا.</div>
+        <pre>$(selector).css("property");
+$(selector).css("property", "value");
+$(selector).css({ color: "...", backgroundColor: "..." });</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="ajax">
+    <h2>طلبات AJAX</h2>
+    <p>شغّل الصفحة بواسطة Live Server لتجربة load، واتصل بالإنترنت لتجربة GET وPOST.</p>
+    <button id="load">load</button>
+    <button class="alt" id="get">GET</button>
+    <button class="soft" id="post">POST</button>
+    <div class="out" id="ajaxOut">نتيجة الطلب تظهر هنا.</div>
+    <div id="loadPart">
+      <h3>تم تحميل هذا الجزء بواسطة jQuery load()</h3>
+      <p>هذا المحتوى موجود في الصفحة نفسها.</p>
+    </div>
+  </section>
+
+  <script>
+    $(function () {
+      $("#select").click(function () {
+        $("p.sample").css("color", "#725090");
+        $("#sampleId").toggleClass("marked");
+        $(".sampleClass").addClass("marked");
+        $("[data-kind='special']").text("تم تحديد العنصر بالخاصية.");
+        $("#selectOut").text("تم تطبيق المحددات.");
+      });
+
+      $("#hide").click(function () { $("#displayText").hide(400); });
+      $("#show").click(function () { $("#displayText").show(400); });
+      $("#toggle").click(function () { $("#displayText").toggle(400); });
+
+      $("#mouseButton")
+        .on("click", function () { $("#mouseOut").text("حدث click"); })
+        .on("dblclick", function () { $("#mouseOut").text("حدث dblclick"); })
+        .hover(
+          function () { $(this).text("المؤشر فوق الزر"); },
+          function () { $(this).text("انقر أو انقر مرتين"); }
+        );
+
+      $("#mouseArea")
+        .on("mouseenter", function () { $(this).addClass("on").text("mouseenter"); })
+        .on("mouseleave", function () { $(this).removeClass("on").text("mouseleave"); })
+        .on("mousedown", function () { $("#mouseOut").text("حدث mousedown"); })
+        .on("mouseup", function () { $("#mouseOut").text("حدث mouseup"); });
+
+      $("#keyInput")
+        .on("keydown", function (e) { $("#keyOut").text("keydown: " + e.key); })
+        .on("keypress", function (e) { $("#keyOut").text("keypress: " + e.key); })
+        .on("keyup", function () { $("#keyOut").text("keyup — النص: " + $(this).val()); });
+
+      $("#name")
+        .on("focus", function () { $(this).css("background", "#f2e8fa"); })
+        .on("blur", function () { $(this).css("background", "white"); });
+
+      $("#course").change(function () {
+        $("#formOut").text("الموضوع: " + $(this).val());
+      });
+
+      $("#form").submit(function (e) {
+        e.preventDefault();
+        $("#formOut").text(
+          "الاسم: " + ($("#name").val() || "غير مكتوب") +
+          " — الموضوع: " + ($("#course").val() || "غير محدد")
+        );
+      });
+
+      $("#fadeIn").click(function () { $("#fadeBox").fadeIn(500); });
+      $("#fadeOut").click(function () { $("#fadeBox").fadeOut(500); });
+      $("#fadeToggle").click(function () { $("#fadeBox").fadeToggle(500); });
+      $("#fadeTo").click(function () { $("#fadeBox").fadeTo("slow", 0.4); });
+      $("#slideDown").click(function () { $("#slideBox").slideDown(500); });
+      $("#slideUp").click(function () { $("#slideBox").slideUp(500); });
+      $("#slideToggle").click(function () { $("#slideBox").slideToggle(500); });
+
+      $("#move").click(function () {
+        $("#anim").animate({ right: "+=140px" }, 900);
+      });
+      $("#resize").click(function () {
+        $("#anim").animate({ width: "125px", height: "80px" }, 900);
+      });
+      $("#multi").click(function () {
+        $("#anim").animate({ right: "+=60px", opacity: 0.5 }, 900);
+      });
+      $("#stop").click(function () { $("#anim").stop(); });
+      $("#reset").click(function () {
+        $("#anim").stop(true, true).css({
+          right: 0,
+          width: "70px",
+          height: "60px",
+          opacity: 1
+        });
+      });
+
+      $("#setText").click(function () {
+        $("#textTarget").text("تم تغيير النص بواسطة text().");
+      });
+      $("#getText").click(function () {
+        $("#domOut").text($("#textTarget").text());
+      });
+      $("#setHtml").click(function () {
+        $("#textTarget").html("تم إدراج <strong>HTML</strong> بواسطة html().");
+      });
+      $("#getHtml").click(function () {
+        $("#domOut").text($("#textTarget").html());
+      });
+      $("#getVal").click(function () {
+        $("#domOut").text("القيمة: " + $("#value").val());
+      });
+      $("#setVal").click(function () {
+        $("#value").val("قيمة جديدة بواسطة val()");
+      });
+      $("#attr").click(function () {
+        var type = $("#value").attr("type") === "password" ? "text" : "password";
+        $("#value").attr("type", type);
+        $("#domOut").text("type: " + type);
+      });
+
+      $("#addClass").click(function () { $("#classTarget").addClass("marked"); });
+      $("#removeClass").click(function () { $("#classTarget").removeClass("marked"); });
+      $("#toggleClass").click(function () { $("#classTarget").toggleClass("marked"); });
+
+      $("#readCss").click(function () {
+        $("#cssOut").text("لون النص: " + $("#cssTarget").css("color"));
+      });
+      $("#setCss").click(function () {
+        $("#cssTarget").css("color", "#754b91");
+      });
+      $("#manyCss").click(function () {
+        $("#cssTarget").css({
+          color: "#5f4477",
+          backgroundColor: "#f1e8f7",
+          fontSize: "20px",
+          padding: "10px",
+          border: "2px solid #b39ac7"
+        });
+      });
+      $("#clearCss").click(function () {
+        $("#cssTarget").removeAttr("style");
+        $("#cssOut").text("تمت إعادة التنسيق.");
+      });
+
+      $("#load").click(function () {
+        var page = location.href.split("#")[0];
+        $("#ajaxOut").load(page + " #loadPart", function (response, status) {
+          if (status === "error") {
+            $("#ajaxOut").text("تعذر التحميل؛ شغّل الصفحة بواسطة Live Server.");
+          } else {
+            $("#ajaxOut #loadPart").show();
+          }
+        });
+      });
+
+      $("#get").click(function () {
+        $("#ajaxOut").text("جارٍ إرسال GET...");
+        $.get("https://jsonplaceholder.typicode.com/posts/1", function (data) {
+          $("#ajaxOut").text(JSON.stringify(data, null, 2));
+        }).fail(function () {
+          $("#ajaxOut").text("تعذر GET؛ تحقق من الإنترنت.");
+        });
+      });
+
+      $("#post").click(function () {
+        $("#ajaxOut").text("جارٍ إرسال POST...");
+        $.post(
+          "https://jsonplaceholder.typicode.com/posts",
+          { title: "تجربة jQuery", body: "بيانات تدريبية", userId: 1 },
+          function (data) {
+            $("#ajaxOut").text(JSON.stringify(data, null, 2));
+          },
+          "json"
+        ).fail(function () {
+          $("#ajaxOut").text("تعذر POST؛ تحقق من الإنترنت.");
+        });
+      });
+    });
+  </script>
+</body>
+</html>
